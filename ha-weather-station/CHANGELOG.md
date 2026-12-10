@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [3.2.3] - 2026-12-09
+
+### WLAN ohne Stromsparmodus
+
+* **`power_save_mode: NONE`** statt der ESP32-Vorgabe `LIGHT`. Das Funkteil
+  bleibt dauernd empfangsbereit, statt zwischen den Beacons zu schlafen.
+* **`output_power: 20dB`** ausdrücklich gesetzt. ESPHome setzt auf dem ESP32
+  sonst keinen Wert und richtet mit der Angabe auch die PHY-Obergrenze danach
+  aus.
+* Auslöser ist der schwache Empfang am Standort: Tagesmittel des
+  Signalpegels um −80 dBm, Spitzen unter −90 dBm, mit Wechseln zwischen zwei
+  Access Points.
+
 ## [3.2.2] - 2026-10-31
 
 ### OTA verschlüsselt mit dem API-Schlüssel

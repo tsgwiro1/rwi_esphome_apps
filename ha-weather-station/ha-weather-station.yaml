@@ -50,7 +50,7 @@ preferences:
   flash_write_interval: 10min
 
 substitutions:
-  fw_version: "3.2.2"
+  fw_version: "3.2.3"
   # ESP32
   # ANPASSUNG DER DIAGNOSE-GRENZWERTE
   diag_min_heap_ok: "80000"       # 80kb ist gut für ESP32
@@ -106,6 +106,8 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
   min_auth_mode: WPA2
+  output_power: 20dB
+  power_save_mode: NONE
 
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
