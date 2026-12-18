@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [0.2.0] - 2026-12-18
+
+### Komponente angehoben, Betriebszustand eingeschaltet
+
+* **`samsung_ac` auf Commit `83e01f8`** (Stand 2026-12-16). Bringt unter
+  anderem richtig gelesene negative Raumtemperaturen bei NASA.
+* **`hvac_action` und `defrosting_action`** global eingeschaltet: Die
+  Klima-Entität meldet heizt, kühlt, ruht und abtaut. Wirkt erst, sobald
+  Innengeräte in `devices` stehen.
+
 ## [0.1.0] - 2026-11-17
 
 ### Vorbereitung im Erkennungsbetrieb

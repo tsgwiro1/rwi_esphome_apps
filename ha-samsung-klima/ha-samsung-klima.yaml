@@ -9,10 +9,10 @@
 
 substitutions:
   # Firmware-Version (siehe CHANGELOG.md)
-  fw_version: "0.1.0"
+  fw_version: "0.2.0"
   # Stand der samsung_ac-Komponente: fester Commit statt @main, damit ein
   # neuer Build nicht unbemerkt eine andere Komponente zieht
-  samsung_ac_ref: "53b0773ada2fa0d392003dd46d77a8d655deb4ad"
+  samsung_ac_ref: "83e01f85486dc88f9c84614f7a1f657780dd4c57"
   # Heap-Grenzen der Ampel "4.0 System Gesundheit" für den ESP32; die
   # Vorgabe in common/diagnostics.yaml gilt dem ESP8266
   diag_min_heap_ok: "80000"
@@ -98,6 +98,15 @@ uart:
 samsung_ac:
   # Für die Inbetriebnahme: Buswerte bei Änderung ins Log schreiben
   debug_log_messages_on_change: true
+  # Gilt für jedes Innengerät ohne eigenen capabilities-Block. Ein Block unter
+  # devices ersetzt diesen ganz, er wird nicht ergänzt.
+  capabilities:
+    # Klima-Entität zeigt, was das Gerät gerade tut (heizt, kühlt, ruht),
+    # aus dem Thermo-Zustand 0x4028; nur NASA
+    hvac_action: true
+    # Abtauen als eigener Zustand statt "ruht"; braucht hvac_action,
+    # ESPHome ab 2026.3 und Home Assistant ab 2026.11.1
+    defrosting_action: true
   devices: []
 
 globals:

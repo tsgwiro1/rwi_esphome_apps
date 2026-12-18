@@ -1,6 +1,6 @@
 # ha-samsung-klima - Samsung-Klimaanlage am F1/F2-Bus
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
 [![ESPHome](https://img.shields.io/badge/ESPHome-Ready-03a9f4?logo=esphome&logoColor=white)](https://esphome.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -12,7 +12,7 @@ Anbindung übernimmt die externe Komponente
 `climate`-Entität je Innengerät in Home Assistant, dazu Raumtemperatur,
 Aussentemperatur, Leistung und Fehlercode.
 
-**Stand 0.1.0: Erkennungsbetrieb.** Die Firmware liest den Bus und meldet die
+**Stand 0.2.0: Erkennungsbetrieb.** Die Firmware liest den Bus und meldet die
 gefundenen Geräteadressen ins Log, legt aber noch keine Klima-Entitäten an.
 
 ---
@@ -48,6 +48,11 @@ dürfen nur von ausgebildetem Fachpersonal durchgeführt werden.
 * **Komponente auf festem Stand.** Die Substitution `samsung_ac_ref` pinnt die
   Komponente auf einen Commit. Ein Update der Komponente ist eine bewusste
   Änderung mit eigenem Versionssprung.
+* **Betriebszustand in der Klima-Entität.** Global sind `hvac_action` und
+  `defrosting_action` eingeschaltet: Die Klima-Entität zeigt, ob ein
+  Innengerät heizt, kühlt, ruht oder abtaut. Ein `capabilities`-Block unter
+  einem Gerät in `devices` ersetzt den globalen ganz; die beiden Optionen
+  müssten dort wiederholt werden.
 
 ---
 
