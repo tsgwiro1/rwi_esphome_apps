@@ -20,7 +20,6 @@ esphome:
          } else {
            id(zwe2_over_temp).publish_state(false);
          }
-         id(boiler_temperature).get_component_state();
 
 esp32:
   board: esp32dev
@@ -29,7 +28,7 @@ esp32:
 
 # HIER überschreiben wir die Grenzen für den starken ESP32
 substitutions:
-  fw_version: "1.2.0"
+  fw_version: "1.2.1"
   grid_timeout_s: "300"     # ohne neuen Netzwert seit so vielen s -> Ansteuerung 0
   noflow_power_w: "100"     # darunter gilt der Heizstab als ohne Leistungsaufnahme
   noflow_delay_s: "300"     # so lange muss angefordert und nichts gemessen sein

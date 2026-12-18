@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [1.2.1] - 2026-12-18
+
+* **Kompiliert mit ESPHome 2026.12.** Im `on_boot` stand
+  `id(boiler_temperature).get_component_state();`. Der Aufruf las nur einen
+  Wert und verwarf ihn, er bewirkte nichts. Seit 2026.12 ist der
+  Home-Assistant-Sensor keine `Component` mehr, die Methode fehlt und der Build
+  brach ab. Zeile entfernt, Verhalten unverändert.
+
 ## [1.2.0] - 2026-11-18
 
 * **Betriebsstundenzähler.** Neuer Sensor «Betriebsstunden» (h,
