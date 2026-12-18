@@ -1,0 +1,118 @@
+# ha-manometer-cam - Heizungsmanometer per Kamera ablesen
+
+![Version](https://img.shields.io/badge/version-0.1.0-blue)
+[![ESPHome](https://img.shields.io/badge/ESPHome-Ready-03a9f4?logo=esphome&logoColor=white)](https://esphome.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+Eine ESP32 S3 Kamera vor einem fest eingebauten analogen Heizungsmanometer
+(63 mm, 0 bis 4 bar) in einem dunklen Raum. Weisses Licht schaltet nur für die
+Aufnahme ein. Ziel ist der Druck in bar als Sensor in Home Assistant,
+ausgewertet aus der Zeigerstellung direkt auf dem Gerät.
+
+**Stand 0.1.0: Vorbereitung.** Die Firmware liefert ein Kamerabild mit Licht an
+Home Assistant, die Zeigerauswertung fehlt noch. Kompiliert, auf Hardware
+**ungetestet**; das Board ist bestellt.
+
+---
+
+## Haftungsausschluss (Disclaimer)
+
+⚠️ **WICHTIGER HINWEIS: VERWENDUNG AUF EIGENE GEFAHR!** ⚠️
+
+Dieses Projekt beschreibt ein privates Bastelprojekt. Die Nutzung, der Nachbau
+sowie das Einspielen des bereitgestellten Codes erfolgen ausdrücklich auf
+**eigene Gefahr und eigenes Risiko**.
+
+Der Autor übernimmt **keinerlei Haftung, Gewährleistung oder Verantwortung**
+für Schäden an der Heizungsanlage oder Folgeschäden. Ein abgelesener Druck
+ersetzt keine Sicherheitseinrichtung der Anlage.
+
+---
+
+## 1. Funktionsprinzip
+
+* Ein Bild entsteht nur auf Anforderung, etwa wenn Home Assistant die Kamera
+  anzeigt. Leerlaufbilder sind abgeschaltet (`idle_framerate: 0`).
+* Jede Anforderung schaltet das Licht ein, wartet `blitz_vorlauf` (1 s), damit
+  Belichtung und Weissabgleich nachziehen, nimmt das Bild auf und schaltet das
+  Licht wieder aus (`capture_delay`, `on_capture_start`, `on_capture_end`).
+* Die Zeigerauswertung ist als Konzept beschrieben in
+  [docs/auswertung.md](docs/auswertung.md), Entscheidungen und Verworfenes in
+  [docs/entscheidungen.md](docs/entscheidungen.md).
+
+Das Bild in `images/` zeigt ein baugleiches Manometer, nicht die Installation.
+
+![Beispiel Manometer](images/beispiel-manometer-watts-0-4bar.jpg)
+
+---
+
+## 2. Hardware & Pinout
+
+NullLab ESP32S3 CAM (ESP32 S3R8, 8 MB Flash, 8 MB Octal PSRAM) mit OV3660,
+ESP IDF, `board: esp32-s3-devkitc-1`. Board, Optik, Beleuchtung und
+Besonderheiten in [HARDWARE.md](HARDWARE.md).
+
+| Peripherie / Funktion | GPIO | Beschreibung / Besonderheit |
+| :--- | :---: | :--- |
+| **Kamera SCCB SDA** | `GPIO4` | `i2c` `kamera_bus`, 100 kHz |
+| **Kamera SCCB SCL** | `GPIO5` | dito |
+| **Kamera XCLK** | `GPIO15` | 20 MHz |
+| **Kamera VSYNC / HREF / PCLK** | `GPIO6` / `GPIO7` / `GPIO13` | |
+| **Kamera D0 bis D7** | `GPIO11`, `9`, `8`, `10`, `12`, `18`, `17`, `16` | Y2 bis Y9 |
+| Kamera RESET / PWDN | – | RC Glied bzw. fest an GND |
+| **Licht onboard** | `GPIO3` | zwei weisse LEDs über S8050, Strapping Pin, vermutlich zu schwach |
+| **Status LED** | `GPIO2` | gelbgrün |
+| Reserve externe LED | `GPIO47` | an J2 mit 5 V und GND, noch nicht verwendet |
+
+---
+
+## 3. Home Assistant Integration
+
+### Vom Gerät bereitgestellt
+
+| Entität | Typ | Bedeutung |
+| :--- | :--- | :--- |
+| **Manometer** | `camera` | Bild mit Licht, 800 x 600, nur auf Anforderung |
+
+Dazu die Diagnose Entitäten der Kategorien 2.x bis 6.x aus
+`common/diagnostics.yaml`, mit den ESP32 Werten für die Heap Grenzen
+(80 kB gut / 40 kB kritisch). Der Drucksensor folgt mit der Zeigerauswertung.
+
+Zeigt ein Dashboard die Kamera dauernd an, fordert Home Assistant laufend
+Bilder an, und das Licht schaltet jedes Mal.
+
+### Vom Gerät konsumiert
+
+Keine.
+
+---
+
+## 4. Secrets & Inbetriebnahme
+
+**Benötigte Secrets:** `manometercam_api_key`,
+`manometercam_fallback_ap_ssid`, `manometercam_fallback_ap_password` sowie
+`wifi_ssid` / `wifi_password`. Das Diagnose Paket benötigt zusätzlich
+`mac_bssid_ug`, `mac_bssid_eg` und `mac_bssid_dg`.
+
+**Reihenfolge:**
+
+1. **Erstflash per USB C.** Danach erscheint das Gerät in Home Assistant und
+   ist per OTA erreichbar.
+2. **Kamerabild prüfen:** Bild in Home Assistant anfordern, Log auf
+   Kamerafehler ansehen (`esphome logs ha-manometer-cam.yaml`).
+3. **Licht beurteilen** und bei Bedarf externe LED an J2.
+4. **Halter** bauen und Testbilder der Installation sammeln.
+
+---
+
+## 5. Offene Punkte
+
+* Kamera mit ESPHome auf dem Board in Betrieb nehmen; Bildwinkel und Fokus der
+  mitgelieferten Linse bei 17 cm beurteilen.
+* Licht onboard ausreichend? Sonst externe LED über J2 (IO47, 5 V).
+* WLAN Empfang am Einbauort prüfen, sonst auf U.FL umlöten.
+* Weissabgleich und Belichtung fest einstellen.
+* Halter für Kamera und Licht konstruieren und drucken.
+* Zeigerauswertung zuerst in Python mit Testbildern entwickeln, danach als
+  External Component; Ausgabe als Drucksensor in bar.
+* Heap Grenzen der Diagnose mit laufender Kamera beurteilen.
