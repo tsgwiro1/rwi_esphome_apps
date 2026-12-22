@@ -36,6 +36,5 @@ vendor/                   Herstellerunterlagen, gitignoriert (ohne Lizenz, nur l
 
 ## Nächste Schritte
 
-1. Test im Dunkeln, ca. 17 cm vor dem Manometer: Helligkeit der Onboard LEDs (GPIO3), Spiegelung im Glas, Fokus. Reicht das Licht nicht, externe LED über J2 (IO47, 5 V).
-2. Halter drucken (Kamera und LED starr zueinander, ca. 17 cm Abstand zum Manometer), Testbilder sammeln.
-3. Zeigerauswertung als ESPHome External Component entwickeln (siehe `docs/auswertung.md`).
+1. Halter drucken (Kamera und LED starr zueinander, ca. 17 cm Abstand zum Manometer), Testbilder sammeln.
+2. Zeigerauswertung als ESPHome External Component entwickeln (siehe `docs/auswertung.md`).

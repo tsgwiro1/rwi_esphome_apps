@@ -2,6 +2,21 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [0.2.0] - 2026-12-22
+
+### LED Ring als Beleuchtung
+
+* **LED Ring WCMCU-2812B-12** (zwölf WS2812B) an IO47. Er brennt wie das Licht
+  onboard nur, während die Kamera aufnimmt.
+* **Lichtquelle wählbar** über die Schalter «Licht Ring» und «Licht onboard»,
+  Helligkeit des Rings über «Licht Ring Helligkeit» (0 bis 100 %). Änderungen
+  wirken auch während eines Streams.
+* **Vorgabe:** Ring allein mit 50 %. Das Licht onboard reicht im Dunkeln nicht
+  und spiegelt sich im Glas.
+
+Im dunklen Raum am Manometer getestet: Zeiger, Zahlen und Skalenstriche sind
+lesbar.
+
 ## [0.1.2] - 2026-12-22
 
 ### Kamera nach Neustart verfügbar, Bild nicht mehr gespiegelt

@@ -1,6 +1,6 @@
 # ha-manometer-cam - Heizungsmanometer per Kamera ablesen
 
-![Version](https://img.shields.io/badge/version-0.1.2-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
 [![ESPHome](https://img.shields.io/badge/ESPHome-Ready-03a9f4?logo=esphome&logoColor=white)](https://esphome.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -9,9 +9,9 @@ Eine ESP32 S3 Kamera vor einem fest eingebauten analogen Heizungsmanometer
 die Kamera aufnimmt. Ziel ist der Druck in bar als Sensor in Home Assistant,
 ausgewertet aus der Zeigerstellung direkt auf dem Gerät.
 
-**Stand 0.1.2: Vorbereitung.** Kamera, WLAN und Licht laufen auf dem Board, das
-Bild kommt in Home Assistant an. Vor dem Manometer ist die Kamera noch nicht
-getestet, die Zeigerauswertung fehlt.
+**Stand 0.2.0: Vorbereitung.** Mit dem LED Ring sind Zeiger, Zahlen und
+Skalenstriche im dunklen Raum lesbar, das Bild kommt in Home Assistant an. Die
+Zeigerauswertung fehlt noch.
 
 ---
 
@@ -41,7 +41,9 @@ ersetzt keine Sicherheitseinrichtung der Anlage.
 * **Stream** (Live Ansicht): Das Licht brennt, solange der Stream läuft, bei
   höchstens einem Bild pro Sekunde. Er endet 5 s nach der letzten Anforderung,
   spätestens nach `stream_max` (2 min). Für mehr Zeit die Ansicht neu öffnen.
-* Brennt das Licht, nimmt die Kamera auf; sonst ist es aus.
+* Brennt das Licht, nimmt die Kamera auf; sonst ist es aus. Als Licht dienen der
+  LED Ring, die LEDs onboard oder beide, wählbar in Home Assistant. Vorgabe ist
+  der Ring allein mit 50 %.
 * Die Zeigerauswertung ist als Konzept beschrieben in
   [docs/auswertung.md](docs/auswertung.md), Entscheidungen und Verworfenes in
   [docs/entscheidungen.md](docs/entscheidungen.md).
@@ -68,7 +70,7 @@ Besonderheiten in [HARDWARE.md](HARDWARE.md).
 | Kamera RESET / PWDN | – | RC Glied bzw. fest an GND |
 | **Licht onboard** | `GPIO3` | zwei weisse LEDs über S8050, Strapping Pin, zeigt zugleich eine Aufnahme an |
 | **Status LED** | `GPIO2` | gelbgrün |
-| Reserve externe LED | `GPIO47` | an J2 mit 5 V und GND, noch nicht verwendet |
+| **LED Ring** | `GPIO47` | zwölf WS2812B, Daten an J2 mit 5 V und GND, `esp32_rmt_led_strip` |
 
 ---
 
@@ -79,6 +81,12 @@ Besonderheiten in [HARDWARE.md](HARDWARE.md).
 | Entität | Typ | Bedeutung |
 | :--- | :--- | :--- |
 | **Manometer** | `camera` | Bild mit Licht, 800 x 600, nur auf Anforderung |
+| **Licht Ring** | `switch` | LED Ring bei der Aufnahme verwenden, neustartfest |
+| **Licht onboard** | `switch` | LEDs onboard bei der Aufnahme verwenden, neustartfest |
+| **Licht Ring Helligkeit** | `number` | 0 bis 100 %, Vorgabe 50 %, neustartfest |
+
+Änderungen am Licht wirken auch während eines Streams und lassen sich so im
+Livebild beurteilen.
 
 Dazu die Diagnose Entitäten der Kategorien 2.x bis 6.x aus
 `common/diagnostics.yaml`, mit den ESP32 Werten für die Heap Grenzen
@@ -111,17 +119,16 @@ Keine.
    ist per OTA erreichbar. Board vor dem ersten OTA einmal stromlos machen.
 2. **Kamerabild prüfen:** Bild in Home Assistant anfordern, Log auf
    Kamerafehler ansehen (`esphome logs ha-manometer-cam.yaml`).
-3. **Licht beurteilen** und bei Bedarf externe LED an J2.
+3. **LED Ring anschliessen** ([HARDWARE.md](HARDWARE.md) Abschnitt 8) und
+   im Livebild ausrichten, sodass er sich nicht im Zifferblatt spiegelt.
 4. **Halter** bauen und Testbilder der Installation sammeln.
 
 ---
 
 ## 5. Offene Punkte
 
-* Bildwinkel und Fokus der mitgelieferten Linse bei 17 cm beurteilen.
-* Reicht das Licht onboard im Dunkeln für das Manometer, und spiegelt es im
-  Glas? Sonst externes Licht über J2 (IO47, 5 V), Kandidat ist der vorhandene
-  LED Ring WCMCU-2812B-12, siehe [HARDWARE.md](HARDWARE.md) Abschnitt 8.
+* Schatten des roten Markierzeigers bei der Auswertung berücksichtigen, siehe
+  [docs/auswertung.md](docs/auswertung.md).
 * WLAN Empfang am Einbauort prüfen, sonst auf U.FL umlöten.
 * Weissabgleich und Belichtung fest einstellen.
 * Halter für Kamera und Licht konstruieren und drucken.

@@ -14,6 +14,7 @@
 | 18.12.2026 | SCCB über eigenen `i2c:` Block | ESPHome 2026.12 meldet `i2c_pins` als veraltet |
 | 22.12.2026 | Licht brennt auch während eines Streams | Live Ansicht im dunklen Raum brauchbar; Licht zeigt an, ob die Kamera aufnimmt |
 | 22.12.2026 | Stream endet nach 2 min auf dem Gerät | Safari trennt die Bildverbindung beim Schliessen der Ansicht nicht; das Gerät erfährt davon nichts |
+| 22.12.2026 | LED Ring WCMCU-2812B-12 an IO47 als Beleuchtung | Licht onboard reicht im Dunkeln nicht; Ring vorhanden, Helligkeit einstellbar, kein MOSFET nötig |
 
 ## Verworfen
 

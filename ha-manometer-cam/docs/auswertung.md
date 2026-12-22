@@ -1,6 +1,7 @@
 # Zeigerauswertung auf dem ESP32 S3
 
-Status: **Konzept, nichts davon ist implementiert oder getestet.**
+Status: **Konzept.** Auf dem Gerät ist nichts davon implementiert. Das radiale
+Abtasten ist am PC mit den ersten Bildern der Installation erprobt.
 
 ## Das Manometer
 
@@ -27,6 +28,26 @@ Kamera, Manometer und Licht sind fest montiert. Klassische Bildauswertung reicht
 6. **Plausibilität:** Wenn der Kontrast zwischen dunkelster Stelle und Mittelwert zu gering ist, Wert verwerfen (z. B. Licht aus, Spiegelung).
 
 Rechenaufwand: Ein Bild in 320x240 oder 800x600 und einige hundert Abtastpunkte sind für den S3 unkritisch.
+
+## Erste Ergebnisse (22.12.2026)
+
+Bilder 800x600 aus 20 cm Abstand im dunklen Raum, Zifferblatt rund 290 px.
+
+- Der Zeigerwinkel stimmt bei 10, 30 und 50 % Ringlicht auf 0.2° überein.
+- Als Radius taugen dort 70 bis 92 px um den Drehpunkt.
+- Mit einer ideal gleichmässigen Skala von 270° liegt der Wert rund 0.06 bar
+  daneben. Also gegen die sichtbaren Skalenstriche kalibrieren, mit mindestens
+  einem Punkt je bar.
+- **Schatten:** Seitliches Licht wirft vom roten Markierzeiger einen grauen
+  Schatten auf die Skala, im Test bei rund 1.9 bar. Er ist in allen Farbkanälen
+  dunkel und erfüllt das Farbkriterium. Mit seitlichem Licht lässt er sich nicht
+  vermeiden, aber unterscheiden: Bei 70 bis 92 px hat der Zeiger rund 53 % der
+  Blatthelligkeit und 5.5° Breite, der Schatten 65 % und 10°. Weiter innen (50
+  bis 85 px) sind beide fast gleich dunkel. Neben Dunkelheit also auch die Breite
+  prüfen.
+- Steht der schwarze Zeiger nahe beim Markierzeiger oder dahinter, ist die
+  Ablesung unsicher (nicht getestet). Abhilfe: den Markierzeiger von Hand aus dem
+  üblichen Druckbereich drehen, sein Schatten wandert mit.
 
 ## Umsetzung in ESPHome
 

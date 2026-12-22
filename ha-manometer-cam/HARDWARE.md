@@ -45,8 +45,8 @@ Gelbgrün (D5) über 1 kΩ an GPIO2.
 ### Freie Anschlüsse
 
 * **J2, PH2.0 4 Pin: IO48, IO47, 5 V, GND.** Im Schaltplan als NC markiert, der
-  Stecker ist möglicherweise nicht bestückt. Vorgesehen für eine externe LED:
-  IO47 auf einen MOSFET, LED mit Vorwiderstand an 5 V.
+  Stecker ist möglicherweise nicht bestückt. Hier kommt der LED Ring dran,
+  siehe Abschnitt 8.
 * Stiftleisten: GPIO0 (Boot, Strapping), 1, 14, 47, 48, 41, 42, 43 (TX), 44
   (RX), 46 (Strapping), RST, 5 V, 3V3, GND.
 * microSD (SDMMC 1 Bit): CMD GPIO38, CLK GPIO39, DAT0 GPIO40. Unbenutzt.
@@ -61,9 +61,8 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
 ## 5. Elektrische Besonderheiten
 
 * **Licht onboard:** Die LEDs hängen laut Schaltplan mit je 2 kΩ
-  Vorwiderstand (R21, R22) an 3.3 V. Sie leuchten am Board gut sichtbar; ob das
-  im Dunkeln für das Manometer reicht, ist nicht getestet. Reicht es nicht,
-  kommt eine externe LED an J2.
+  Vorwiderstand (R21, R22) an 3.3 V. Sie leuchten gut sichtbar, reichen im
+  Dunkeln für das Manometer aber nicht und spiegeln sich im Glas.
 * **GPIO3 ist ein Strapping Pin.** Er wählt die JTAG Quelle, aber nur bei
   gesetztem eFuse. In der YAML deshalb `ignore_strapping_warning`.
 * IO45 hängt an einem Spannungsteiler 470 kΩ / 470 kΩ vom Akku. GPIO45 ist auf
@@ -76,6 +75,7 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
 | Kamera SCCB SDA / SCL | 4 / 5 | `kamera_bus` | eigener `i2c:` Block, 100 kHz |
 | Kamera XCLK | 15 | `esp32_camera` | 20 MHz |
 | Licht onboard | 3 | `licht_onboard` | an, solange die Kamera aufnimmt (Einzelbild oder Stream) |
+| LED Ring Daten | 47 | `licht_ring` | WS2812B, GRB, ohne Gammakorrektur |
 | Status LED | 2 | `status_led` | |
 
 ## 7. Kamera und Optik
@@ -84,11 +84,11 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
 
 * 3 MP (2048 x 1536), Sensor 1/5", rund 2.9 mm breit
 * Bildwinkel unbekannt, angenommen rund 66°
-* Linse eingeklebt, ab Werk vermutlich auf grössere Distanz fokussiert
-* Plan für den ersten Test: rund 17 cm Abstand, das Manometer füllt nur einen
-  Teil des Bildes. Bei 800 x 600 gibt das gerechnet rund 230 px
-  Zifferblattdurchmesser und an der Zeigerspitze rund 0.6° je Pixel, also etwa
-  0.01 bar.
+* Linse eingeklebt und ab Werk auf grössere Distanz fokussiert: auf Tischdistanz
+  scharf, bei 20 cm leicht unscharf. Mit dem LED Ring sind Zahlen und
+  Skalenstriche trotzdem lesbar, nachstellen ist nicht nötig
+* Bei 20 cm Abstand und 800 x 600 misst das Manometer rund 290 px im
+  Durchmesser. Der schwarze Zeiger ist trotz Unschärfe klar erkennbar.
 
 ### Falls nötig: OV3660 Modul mit M12 Linse
 
@@ -105,15 +105,26 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
   der [README](README.md).
 * Seitlich und diffus anordnen. Licht nahe der Linse spiegelt sich im Glas und
   im Chromring.
-* **Kandidat für externes Licht: LED Ring WCMCU-2812B-12** mit zwölf WS2812B,
-  vorhanden, noch nicht angeschlossen. Er braucht 5 V, GND und eine
-  Datenleitung, passt also an J2 mit IO47, ohne MOSFET. Vor dem Aufbau klären:
+* **LED Ring WCMCU-2812B-12** mit zwölf WS2812B, am Manometer getestet:
+
+  | Ring | Board (J2) |
+  | :--- | :--- |
+  | 5 V (VCC) | 5 V |
+  | GND | GND |
+  | DI (IN) | IO47 |
+
+  * Empfohlen: 330 Ω in Serie in die Datenleitung, nahe am Ring, und ein
+    Elko ab 100 µF zwischen 5 V und GND am Ring. Polung beachten.
   * Das Datensignal hat 3.3 V und liegt bei 5 V Speisung unter dem Nennwert der
-    WS2812B; allenfalls braucht es einen Pegelwandler.
-  * Voll weiss zieht der Ring gerechnet rund 0.7 A. Helligkeit begrenzen oder
-    die Speisung darauf auslegen.
-  * Rund um die Linse montiert dürfte er sich im Glas spiegeln, seitlich
-    versetzt ist besser.
+    WS2812B; hier läuft es ohne Pegelwandler. Flackert der Ring oder zeigt er
+    falsche Farben, braucht es doch einen.
+  * Strombedarf gerechnet: rund 0.36 A bei 50 % (Vorgabe) und 0.7 A bei 100 %,
+    zusätzlich zum Board. Für mehr als 50 % ein Netzteil ab 2 A verwenden.
+    Über 50 % ist der Ring nicht getestet.
+  * Seitlich versetzt und schräg auf das Zifferblatt richten, nicht um die Linse
+    herum. Sonst spiegelt er sich im Glas.
+  * Im dunklen Raum bei 20 cm Abstand reichen schon 10 % für den Zeiger. 50 %
+    geben den besten Kontrast, nichts ist überbelichtet.
 * Weissabgleich und Belichtung später fest einstellen, damit alle Bilder gleich
   aussehen.
 
