@@ -9,9 +9,9 @@ Eine ESP32 S3 Kamera vor einem fest eingebauten analogen Heizungsmanometer
 die Kamera aufnimmt. Ziel ist der Druck in bar als Sensor in Home Assistant,
 ausgewertet aus der Zeigerstellung direkt auf dem Gerät.
 
-**Stand 0.3.0: Der Druck kommt als Sensor in Home Assistant an.** Drei Messungen
-am Manometer ergaben denselben Wert. Kamera und Licht stehen noch ohne festen
-Halter, und der Vergleich mit einer Ablesung von Hand steht aus.
+**Stand 0.3.0: Der Druck kommt als Sensor in Home Assistant an.** Der
+Wert stimmt mit der Ablesung von Hand überein (1.15 bar). Kamera und Licht
+stehen noch ohne festen Halter.
 
 ---
 
@@ -146,6 +146,7 @@ in das ESPHome Verzeichnis, also nach `components/manometer`.
 * WLAN Empfang am Einbauort prüfen, sonst auf U.FL umlöten.
 * Weissabgleich und Belichtung fest einstellen.
 * Halter für Kamera und Licht konstruieren und drucken.
-* Druck mit einer Ablesung von Hand vergleichen und einige Tage beobachten.
-* Bilder bei anderen Drücken sammeln und die Kalibrierung damit prüfen.
+* Druck einige Tage beobachten.
+* Bei anderen Drücken mit der Ablesung von Hand vergleichen, bisher nur bei
+  1.15 bar geprüft.
 * Heap Grenzen der Diagnose mit laufender Kamera beurteilen.

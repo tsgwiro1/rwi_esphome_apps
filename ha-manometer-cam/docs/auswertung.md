@@ -1,6 +1,6 @@
 # Zeigerauswertung auf dem ESP32 S3
 
-Status: **läuft auf dem Gerät (V0.3.0).** Der Vergleich mit einer Ablesung von Hand steht noch aus.
+Status: **läuft auf dem Gerät (V0.3.0).** Bei 1.15 bar stimmt der Wert mit der Ablesung von Hand überein.
 
 ## Das Manometer
 
@@ -34,7 +34,7 @@ Ab 0.5 bar rund 69° je bar, darunter gestaucht. Eine gleichmässige Skala von 2
 
 ## Ergebnisse
 
-- **Echte Bilder** (seitliches Licht, Markierzeiger auf 3 bar): 1.145 bis 1.147 bar bei 30, 50, 75 und 100 % Ringlicht. Eine Ablesung von Hand zum Vergleich fehlt noch.
+- **Echte Bilder** (seitliches Licht, Markierzeiger auf 3 bar): 1.145 bis 1.147 bar bei 30, 50, 75 und 100 % Ringlicht. Von Hand abgelesen: 1.15 bar.
 - **Auf dem Gerät:** sechs Bilder aus zwei Messungen, 1.152 bis 1.155 bar. Je Bild 460 ms zum Dekodieren und 80 ms zum Auswerten; so lange steht die übrige Firmware.
 - **Unbrauchbare Bilder** (ohne Licht, Licht onboard, Diffusor, anderes Motiv): alle verworfen.
 - **Andere Drücke**, mit künstlich versetztem Zeiger von 0 bis 4 bar in Schritten von 0.1: mittlerer Fehler 0.002 bar, grösster 0.03 bar nahe beim Markierzeiger. Verschobene, 5 % grössere oder kleinere und dunklere Bilder ändern daran wenig. Bei starker Unschärfe werden Bilder ab rund 2.6 bar teilweise verworfen. Das prüft die Erkennung, **nicht** die Kalibrierung.
