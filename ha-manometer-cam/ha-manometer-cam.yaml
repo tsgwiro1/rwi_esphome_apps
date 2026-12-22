@@ -7,7 +7,7 @@
 
 substitutions:
   # Firmware-Version (siehe CHANGELOG.md)
-  fw_version: "0.1.1"
+  fw_version: "0.1.2"
   # Heap-Grenzen der Ampel "4.0 System Gesundheit" für den ESP32; die
   # Vorgabe in common/diagnostics.yaml gilt dem ESP8266. Mit Kamera noch
   # nicht beurteilt.
@@ -46,6 +46,14 @@ logger:
 api:
   encryption:
     key: !secret manometercam_api_key
+  # Home Assistant führt die Kamera nach jedem Verbindungsaufbau als «nicht
+  # verfügbar», bis das erste Bild ankommt, und fordert solange selbst keines an
+  on_client_connected:
+    - if:
+        condition:
+          lambda: return std::string(client_info).rfind("Home Assistant", 0) == 0;
+        then:
+          - script.execute: erstes_bild
 
 wifi:
   ssid: !secret wifi_ssid
@@ -83,6 +91,9 @@ esp32_camera:
   href_pin: GPIO7
   pixel_clock_pin: GPIO13
   resolution: 800x600
+  # Vorgabe ist beides ein; damit steht das Bild dieses Moduls gespiegelt
+  vertical_flip: false
+  horizontal_mirror: true
   jpeg_quality: 10
   max_framerate: 1 fps
   idle_framerate: 0 fps
@@ -115,6 +126,12 @@ esp32_camera:
     - output.turn_off: licht_onboard
 
 script:
+  # Die Wartezeit lässt Home Assistant erst die Entitäten abonnieren
+  - id: erstes_bild
+    mode: restart
+    then:
+      - delay: 5s
+      - lambda: id(kamera).request_image(esphome::camera::API_REQUESTER);
   - id: stream_grenze
     then:
       - delay: ${stream_max}

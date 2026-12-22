@@ -1,6 +1,6 @@
 # ha-manometer-cam - Heizungsmanometer per Kamera ablesen
 
-![Version](https://img.shields.io/badge/version-0.1.1-blue)
+![Version](https://img.shields.io/badge/version-0.1.2-blue)
 [![ESPHome](https://img.shields.io/badge/ESPHome-Ready-03a9f4?logo=esphome&logoColor=white)](https://esphome.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -9,7 +9,7 @@ Eine ESP32 S3 Kamera vor einem fest eingebauten analogen Heizungsmanometer
 die Kamera aufnimmt. Ziel ist der Druck in bar als Sensor in Home Assistant,
 ausgewertet aus der Zeigerstellung direkt auf dem Gerät.
 
-**Stand 0.1.1: Vorbereitung.** Kamera, WLAN und Licht laufen auf dem Board, das
+**Stand 0.1.2: Vorbereitung.** Kamera, WLAN und Licht laufen auf dem Board, das
 Bild kommt in Home Assistant an. Vor dem Manometer ist die Kamera noch nicht
 getestet, die Zeigerauswertung fehlt.
 
@@ -33,6 +33,8 @@ ersetzt keine Sicherheitseinrichtung der Anlage.
 
 * Ein Bild entsteht nur auf Anforderung, etwa wenn Home Assistant die Kamera
   anzeigt. Leerlaufbilder sind abgeschaltet (`idle_framerate: 0`).
+* Verbindet sich Home Assistant, schickt das Gerät nach 5 s von sich aus ein
+  Bild. Ohne dieses bliebe die Kamera dort «nicht verfügbar».
 * **Einzelbild:** Die Anforderung schaltet das Licht ein, wartet `blitz_vorlauf` (1 s), damit
   Belichtung und Weissabgleich nachziehen, nimmt das Bild auf und schaltet das
   Licht wieder aus (`capture_delay`, `on_capture_start`, `on_capture_end`).

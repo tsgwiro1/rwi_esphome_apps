@@ -2,6 +2,17 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [0.1.2] - 2026-12-22
+
+### Kamera nach Neustart verfügbar, Bild nicht mehr gespiegelt
+
+* **Erstes Bild nach dem Verbinden:** Home Assistant führt die Kamera nach jedem
+  Verbindungsaufbau als «nicht verfügbar», bis ein Bild ankommt. Ohne
+  Leerlaufbilder kam keines. Das Gerät schickt jetzt 5 s nach dem Verbinden
+  eines.
+* **Spiegelung behoben:** `vertical_flip: false`. Mit der Vorgabe von ESPHome
+  stand das Bild gespiegelt, eine Skala liefe darin rückwärts.
+
 ## [0.1.1] - 2026-12-22
 
 ### Licht brennt auch im Stream
