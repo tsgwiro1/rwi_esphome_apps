@@ -127,11 +127,10 @@ Keine.
 
 ## 5. Offene Punkte
 
-* Schatten des roten Markierzeigers bei der Auswertung berücksichtigen, siehe
-  [docs/auswertung.md](docs/auswertung.md).
 * WLAN Empfang am Einbauort prüfen, sonst auf U.FL umlöten.
 * Weissabgleich und Belichtung fest einstellen.
 * Halter für Kamera und Licht konstruieren und drucken.
-* Zeigerauswertung zuerst in Python mit Testbildern entwickeln, danach als
-  External Component; Ausgabe als Drucksensor in bar.
+* Zeigerauswertung als External Component auf das Gerät bringen, Ausgabe als
+  Drucksensor in bar. Am Mac ist sie entwickelt und geprüft, siehe
+  [docs/auswertung.md](docs/auswertung.md).
 * Heap Grenzen der Diagnose mit laufender Kamera beurteilen.

@@ -1,7 +1,7 @@
 # Zeigerauswertung auf dem ESP32 S3
 
-Status: **Konzept.** Auf dem Gerät ist nichts davon implementiert. Das radiale
-Abtasten ist am PC mit den ersten Bildern der Installation erprobt.
+Status: **am Mac entwickelt und geprüft, auf dem Gerät noch nicht umgesetzt.**
+Skripte: `tools/zeiger.py` (Auswertung) und `tools/pruefen.py` (Prüfung).
 
 ## Das Manometer
 
@@ -18,36 +18,30 @@ Watts Heizungsmanometer, 63 mm, praktisch identisch mit `images/beispiel-manomet
 
 Kamera, Manometer und Licht sind fest montiert. Klassische Bildauswertung reicht, kein neuronales Netz nötig.
 
-1. Drehpunkt des Zeigers im Bild einmalig festlegen (konfigurierbar), optional pro Bild nachführen.
-2. Auf Kreisen um den Drehpunkt die Pixel in kleinen Winkelschritten abtasten (z. B. 0.5°).
-   - Radius **ausserhalb** von grünem Sektor und Gegengewicht, **innerhalb** der Skalenstriche: etwa 70 bis 85 % des Zifferblattradius.
-   - Über mehrere Radien mitteln, damit Skalenzahlen und Striche weniger stören.
-3. **Farbkriterium:** Den schwarzen Zeiger erkennt man daran, dass er in **allen** Farbkanälen dunkel ist (z. B. max(R,G,B) minimal). Der rote Markierzeiger ist im Rotkanal hell, der grüne Sektor im Grünkanal, beide fallen dadurch heraus.
-4. Winkel der dunkelsten Stelle bestimmen, ggf. mit Interpolation zwischen Nachbarwerten.
-5. Winkel über eine Kalibriertabelle (2 bis 3 Punkte, besser mehr) linear oder stückweise linear in bar umrechnen.
-6. **Plausibilität:** Wenn der Kontrast zwischen dunkelster Stelle und Mittelwert zu gering ist, Wert verwerfen (z. B. Licht aus, Spiegelung).
+1. **Nabe suchen:** rote Scheibe, die ringsum von hellem Zifferblatt umgeben ist. Ihr Schwerpunkt ist die Mitte; ein verschobenes Bild stört also nicht.
+2. **Abtasten** nahe der Zeigerspitze: Kreise von 86 bis 100 px, alle 0.5°, gemittelt über die Radien.
+3. **Farbkriterium:** Es zählt der hellste Farbkanal. Schwarz ist in allen Kanälen dunkel, Rot und Grün nicht.
+4. **Zeiger** = dunkelste Stelle relativ zum Blatt; der Winkel ist der gewichtete Schwerpunkt auf halber Tiefe.
+5. **Umrechnen** über die Winkel der neun Hauptstriche, dazwischen linear.
+6. **Verwerfen**, wenn die Nabe fehlt, das Blatt zu dunkel oder ungleich hell ist, der Zeiger zu hell, zu schmal oder zu breit ist oder eine zweite Stelle fast gleich dunkel ist.
 
-Rechenaufwand: Ein Bild in 320x240 oder 800x600 und einige hundert Abtastpunkte sind für den S3 unkritisch.
+### Kalibrierung (22.12.2026)
 
-## Erste Ergebnisse (22.12.2026)
+| bar | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 |
+|---|---|---|---|---|---|---|---|---|---|
+| Winkel in ° (0 = oben) | -135.3 | -106.2 | -71.1 | -36.0 | -1.6 | 33.0 | 66.5 | 100.8 | 134.8 |
 
-Bilder 800x600 aus 20 cm Abstand im dunklen Raum, Zifferblatt rund 290 px.
+Ab 0.5 bar rund 69° je bar, darunter gestaucht. Eine gleichmässige Skala von 270° läge rund 0.06 bar daneben. Nach der Montage im Halter neu messen.
 
-- Der Zeigerwinkel stimmt bei 10, 30 und 50 % Ringlicht auf 0.2° überein.
-- Als Radius taugen dort 70 bis 92 px um den Drehpunkt.
-- Mit einer ideal gleichmässigen Skala von 270° liegt der Wert rund 0.06 bar
-  daneben. Also gegen die sichtbaren Skalenstriche kalibrieren, mit mindestens
-  einem Punkt je bar.
-- **Schatten:** Seitliches Licht wirft vom roten Markierzeiger einen grauen
-  Schatten auf die Skala, im Test bei rund 1.9 bar. Er ist in allen Farbkanälen
-  dunkel und erfüllt das Farbkriterium. Mit seitlichem Licht lässt er sich nicht
-  vermeiden, aber unterscheiden: Bei 70 bis 92 px hat der Zeiger rund 53 % der
-  Blatthelligkeit und 5.5° Breite, der Schatten 65 % und 10°. Weiter innen (50
-  bis 85 px) sind beide fast gleich dunkel. Neben Dunkelheit also auch die Breite
-  prüfen.
-- Steht der schwarze Zeiger nahe beim Markierzeiger oder dahinter, ist die
-  Ablesung unsicher (nicht getestet). Abhilfe: den Markierzeiger von Hand aus dem
-  üblichen Druckbereich drehen, sein Schatten wandert mit.
+## Ergebnisse
+
+- **Echte Bilder** (seitliches Licht, Markierzeiger auf 3 bar): 1.145 bis 1.147 bar bei 30, 50, 75 und 100 % Ringlicht. Eine Ablesung von Hand zum Vergleich fehlt noch.
+- **Unbrauchbare Bilder** (ohne Licht, Licht onboard, Diffusor, anderes Motiv): alle verworfen.
+- **Andere Drücke**, mit künstlich versetztem Zeiger von 0 bis 4 bar in Schritten von 0.1: mittlerer Fehler 0.002 bar, grösster 0.03 bar nahe beim Markierzeiger. Verschobene, 5 % grössere oder kleinere und dunklere Bilder ändern daran wenig. Bei starker Unschärfe werden Bilder ab rund 2.6 bar teilweise verworfen. Das prüft die Erkennung, **nicht** die Kalibrierung.
+
+### Markierzeiger und Schatten
+
+Seitliches Licht wirft vom roten Markierzeiger einen grauen Schatten, der nahe der Spitze fast so dunkel ist wie der schwarze Zeiger. Steht der Markierzeiger auf 2 bar, verwirft die Auswertung die Bilder als nicht eindeutig. Auf 3 bar stört der Schatten nicht. **Der Markierzeiger bleibt darum auf 3 bar.** Rund um 3 bar kann er den schwarzen Zeiger verdecken; dort ist die Ablesung nicht geprüft.
 
 ## Umsetzung in ESPHome
 
@@ -57,14 +51,11 @@ ESPHome hat keine eingebaute Zeigerauswertung. Plan:
 - Der Listener bekommt **JPEG**, auch bei `pixel_format: RGB565`: ESPHome wandelt vorher um, sobald `jpeg_quality` nicht 0 ist. Rohdaten gäbe es nur mit `jpeg_quality: 0`, dann kann Home Assistant das Bild aber nicht mehr anzeigen. Die Komponente dekodiert das JPEG also selbst; die Bibliothek esp32-camera bringt dafür Funktionen mit (`fmt2rgb888`, `jpg2rgb565`). Gelesen in der Quelle von ESPHome 2026.12.1, nicht ausprobiert.
 - Mit der Option `window` lässt sich das Bild auf den Bereich des Manometers zuschneiden.
 - Ausgabe als `sensor` (bar) plus Diagnosesensoren (Winkel, Kontrast) mit Kapitelnummer 1.x.
-- Konfiguration in YAML: Drehpunkt x/y, Radien, Kalibrierpunkte.
+- Konfiguration in YAML: Radien, Kalibrierpunkte, Messintervall. Die Mitte sucht das Gerät selbst.
+- C++ und `tools/zeiger.py` müssen für dieselben Bilder denselben Wert liefern.
 
 ## Alternativen (falls ESPHome zu umständlich wird)
 
 - Eigene Firmware (Arduino / ESP IDF), Ausgabe per MQTT
 - AI on the edge device (eigene Firmware, Modelle für Wasserzählerzeiger; Eignung für 270° Manometer unklar)
 - Auswertung in Home Assistant (LLM Vision Integration oder OpenCV über AppDaemon / Node RED)
-
-## Entwicklungsidee
-
-Zuerst den Algorithmus in Python/OpenCV mit echten Testbildern der Installation entwickeln und Parameter finden, danach nach C++ portieren. Das Beispielbild in `images/` taugt für erste Versuche.

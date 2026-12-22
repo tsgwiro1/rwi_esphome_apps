@@ -120,7 +120,7 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
     falsche Farben, braucht es doch einen.
   * Strombedarf gerechnet: rund 0.36 A bei 50 % (Vorgabe) und 0.7 A bei 100 %,
     zusätzlich zum Board. Für mehr als 50 % ein Netzteil ab 2 A verwenden.
-    Über 50 % ist der Ring nicht getestet.
+    100 % sind nur für einzelne Aufnahmen getestet, nicht im Dauerlicht.
   * Seitlich versetzt und schräg auf das Zifferblatt richten, nicht um die Linse
     herum. Sonst spiegelt er sich im Glas.
   * Im dunklen Raum bei 20 cm Abstand reichen schon 10 % für den Zeiger. 50 %

@@ -15,6 +15,8 @@
 | 22.12.2026 | Licht brennt auch während eines Streams | Live Ansicht im dunklen Raum brauchbar; Licht zeigt an, ob die Kamera aufnimmt |
 | 22.12.2026 | Stream endet nach 2 min auf dem Gerät | Safari trennt die Bildverbindung beim Schliessen der Ansicht nicht; das Gerät erfährt davon nichts |
 | 22.12.2026 | LED Ring WCMCU-2812B-12 an IO47 als Beleuchtung | Licht onboard reicht im Dunkeln nicht; Ring vorhanden, Helligkeit einstellbar, kein MOSFET nötig |
+| 22.12.2026 | Ring seitlich, ohne Diffusor | Vergleich im dunklen Raum: hell, Skala frei von Spiegelungen; den Schatten des Markierzeigers berücksichtigt die Auswertung |
+| 22.12.2026 | Roter Markierzeiger bleibt auf 3 bar | auf 2 bar ist sein Schatten fast so dunkel wie der Zeiger |
 
 ## Verworfen
 
@@ -22,5 +24,6 @@
 - **LilyGO T-Camera S3**: kein Blitz, PMU (AXP2101) erschwert ESPHome.
 - **"DC2640" Sensor**: unbekannter Sensor, vermutlich nicht vom esp32 camera Treiber unterstützt.
 - Weitwinkel (160°/180°): zu starke Verzerrung für Winkelmessung.
+- **Ring mittig um die Linse mit Diffusor**: kein Schatten, aber der Ring spiegelt sich im Glas über der Skala (etwa 2.7 bis 3.7 bar), und das Bild ist selbst bei 100 % viel zu dunkel.
 
 Offene Punkte stehen in der [README](../README.md), Abschnitt 5.

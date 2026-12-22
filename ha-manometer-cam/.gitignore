@@ -1,3 +1,6 @@
 # Herstellerunterlagen des Boards ohne Lizenz, nur lokal; Quelle in HARDWARE.md
 vendor/
 __pycache__/
+
+# Testbilder der Installation, nur lokal
+testbilder/
