@@ -2,12 +2,12 @@
 # Hardware: NullLab ESP32S3 CAM (ESP32-S3R8, 8 MB Flash, 8 MB Octal-PSRAM)
 # mit OV3660. Pinbelegung aus github.com/nulllaborg/esp32s3-cam, Schaltplan V1.0.
 #
-# Stand 0.1.0: Kamerabild mit Blitz in Home Assistant. Die Zeigerauswertung
-# fehlt noch. Auf Hardware ungetestet, das Board ist bestellt.
+# Stand: Kamerabild mit Licht in Home Assistant. Die Zeigerauswertung fehlt
+# noch.
 
 substitutions:
   # Firmware-Version (siehe CHANGELOG.md)
-  fw_version: "0.1.0"
+  fw_version: "0.1.1"
   # Heap-Grenzen der Ampel "4.0 System Gesundheit" für den ESP32; die
   # Vorgabe in common/diagnostics.yaml gilt dem ESP8266. Mit Kamera noch
   # nicht beurteilt.
@@ -16,6 +16,9 @@ substitutions:
   # Licht vor der Aufnahme so lange eingeschaltet, bis Belichtung und
   # Weissabgleich nachgezogen haben (höchstens 3 s)
   blitz_vorlauf: "1s"
+  # Nach dieser Zeit beendet das Gerät einen Stream selbst. Safari hält ihn
+  # sonst offen, wenn die Ansicht in Home Assistant längst geschlossen ist.
+  stream_max: "2min"
 
 esphome:
   name: ha-manometer-cam
@@ -63,9 +66,13 @@ i2c:
   frequency: 100kHz
 
 # DVP 8 Bit. RESET hängt am RC-Glied, PWDN fest auf GND, beide ohne GPIO.
-# Ohne Leerlaufbilder (idle_framerate 0) entsteht ein Bild nur auf Anfrage,
-# und jede Anfrage schaltet das Licht über on_capture_start ein.
+# Ohne Leerlaufbilder (idle_framerate 0) entsteht ein Bild nur auf Anfrage.
+# Das Licht brennt genau dann, wenn die Kamera aufnimmt: beim Einzelbild über
+# on_capture_*, beim Stream dauernd über on_stream_*. Startet ein Stream
+# während eines Einzelbilds, bricht ESPHome dieses ab und löst on_capture_end
+# erst nach on_stream_start aus; stream_aktiv hält das Licht dann an.
 esp32_camera:
+  id: kamera
   name: "Manometer"
   i2c_id: kamera_bus
   external_clock:
@@ -83,10 +90,43 @@ esp32_camera:
   on_capture_start:
     - output.turn_on: licht_onboard
   on_capture_end:
+    - if:
+        condition:
+          lambda: return !id(stream_aktiv);
+        then:
+          - output.turn_off: licht_onboard
+  # on_stream_start kommt mit jeder Anforderung von Home Assistant erneut, die
+  # Zeitgrenze darf nur beim ersten Mal anlaufen
+  on_stream_start:
+    - if:
+        condition:
+          lambda: return !id(stream_aktiv);
+        then:
+          - globals.set:
+              id: stream_aktiv
+              value: "true"
+          - output.turn_on: licht_onboard
+          - script.execute: stream_grenze
+  on_stream_stop:
+    - script.stop: stream_grenze
+    - globals.set:
+        id: stream_aktiv
+        value: "false"
     - output.turn_off: licht_onboard
 
-# Zwei weisse LEDs über S8050 an GPIO3, laut Schaltplan mit 2 kΩ Vorwiderstand
-# an 3.3 V; als Beleuchtung vermutlich zu schwach. GPIO3 ist ein
+script:
+  - id: stream_grenze
+    then:
+      - delay: ${stream_max}
+      - logger.log: "Stream nach ${stream_max} beendet"
+      - lambda: id(kamera).stop_stream(esphome::camera::API_REQUESTER);
+
+globals:
+  - id: stream_aktiv
+    type: bool
+    initial_value: "false"
+
+# Zwei weisse LEDs über S8050 an GPIO3. GPIO3 ist ein
 # Strapping-Pin, wirkt aber nur bei gesetztem eFuse für die JTAG-Quelle.
 output:
   - platform: gpio

@@ -12,6 +12,8 @@
 | 13.12.2026 | Montageabstand ca. 17 cm | 40 cm Platz vorhanden; weniger Verzerrung, Platz für seitliches Licht |
 | 18.12.2026 | Licht über `capture_delay` und `on_capture_start` / `on_capture_end`, keine Leerlaufbilder | in ESPHome eingebaut, kein eigenes Skript nötig; ohne Leerlaufbilder schaltet nur eine Anforderung das Licht |
 | 18.12.2026 | SCCB über eigenen `i2c:` Block | ESPHome 2026.12 meldet `i2c_pins` als veraltet |
+| 22.12.2026 | Licht brennt auch während eines Streams | Live Ansicht im dunklen Raum brauchbar; Licht zeigt an, ob die Kamera aufnimmt |
+| 22.12.2026 | Stream endet nach 2 min auf dem Gerät | Safari trennt die Bildverbindung beim Schliessen der Ansicht nicht; das Gerät erfährt davon nichts |
 
 ## Verworfen
 

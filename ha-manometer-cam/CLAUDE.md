@@ -12,7 +12,7 @@ Ein fest eingebautes analoges Manometer (Heizungsmanometer, 63 mm, 0 bis 4 bar) 
 - Vor dem Manometer sind ca. **40 cm** Platz für Kamera und Licht.
 - Beleuchtung: **weisses Licht** (bewusst kein IR, damit das Bild farbig ist; Farbe hilft bei der Zeigererkennung).
 - Firmware: **ESPHome**, Integration in Home Assistant über die native API.
-- Hardware: NullLab ESP32S3 CAM mit mitgelieferter OV3660 Kamera (bestellt, noch nicht eingetroffen). Details in `HARDWARE.md`.
+- Hardware: NullLab ESP32S3 CAM mit mitgelieferter OV3660 Kamera (am 22.12.2026 in Betrieb genommen). Details in `HARDWARE.md`.
 
 ## Arbeitsweise und Stil
 
@@ -36,7 +36,6 @@ vendor/                   Herstellerunterlagen, gitignoriert (ohne Lizenz, nur l
 
 ## Nächste Schritte
 
-1. Board eintreffen lassen, per USB flashen, Kamerabild in HA prüfen.
-2. Helligkeit der Onboard LEDs (GPIO3) beurteilen. Laut Schaltplan vermutlich zu schwach, dann externe LED über J2 (IO47, 5 V).
-3. Halter drucken (Kamera und LED starr zueinander, ca. 17 cm Abstand zum Manometer), Testbilder sammeln.
-4. Zeigerauswertung als ESPHome External Component entwickeln (siehe `docs/auswertung.md`).
+1. Test im Dunkeln, ca. 17 cm vor dem Manometer: Helligkeit der Onboard LEDs (GPIO3), Spiegelung im Glas, Fokus. Reicht das Licht nicht, externe LED über J2 (IO47, 5 V).
+2. Halter drucken (Kamera und LED starr zueinander, ca. 17 cm Abstand zum Manometer), Testbilder sammeln.
+3. Zeigerauswertung als ESPHome External Component entwickeln (siehe `docs/auswertung.md`).

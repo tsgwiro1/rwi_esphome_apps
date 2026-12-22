@@ -1,7 +1,8 @@
 # Hardware – ha-manometer-cam
 
-Die GPIO-Übersicht steht in Abschnitt 2 der [README](README.md). Nichts davon
-ist auf echter Hardware geprüft, das Board ist bestellt.
+Die GPIO-Übersicht steht in Abschnitt 2 der [README](README.md). Am Board
+geprüft sind Flash, PSRAM, Kamera, WLAN und Licht onboard; die übrigen Angaben
+stammen aus den Herstellerunterlagen.
 
 ## 1. Übersicht
 
@@ -59,10 +60,10 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
 
 ## 5. Elektrische Besonderheiten
 
-* **Licht onboard vermutlich zu schwach.** Die LEDs hängen mit je 2 kΩ
-  Vorwiderstand (R21, R22) an 3.3 V. Bei weissen LEDs mit rund 3 V
-  Flussspannung bleibt rechnerisch weit unter 1 mA. Nicht nachgemessen. Reicht
-  es nicht, kommt eine externe LED an J2.
+* **Licht onboard:** Die LEDs hängen laut Schaltplan mit je 2 kΩ
+  Vorwiderstand (R21, R22) an 3.3 V. Sie leuchten am Board gut sichtbar; ob das
+  im Dunkeln für das Manometer reicht, ist nicht getestet. Reicht es nicht,
+  kommt eine externe LED an J2.
 * **GPIO3 ist ein Strapping Pin.** Er wählt die JTAG Quelle, aber nur bei
   gesetztem eFuse. In der YAML deshalb `ignore_strapping_warning`.
 * IO45 hängt an einem Spannungsteiler 470 kΩ / 470 kΩ vom Akku. GPIO45 ist auf
@@ -74,7 +75,7 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
 | :--- | :---: | :--- | :--- |
 | Kamera SCCB SDA / SCL | 4 / 5 | `kamera_bus` | eigener `i2c:` Block, 100 kHz |
 | Kamera XCLK | 15 | `esp32_camera` | 20 MHz |
-| Licht onboard | 3 | `licht_onboard` | nur während einer Aufnahme an |
+| Licht onboard | 3 | `licht_onboard` | an, solange die Kamera aufnimmt (Einzelbild oder Stream) |
 | Status LED | 2 | `status_led` | |
 
 ## 7. Kamera und Optik
@@ -100,11 +101,19 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
 
 ## 8. Beleuchtung
 
-* Weisses Licht, nur für die Aufnahme eingeschaltet. Die Firmware schaltet es
-  mit jeder Bildanforderung ein, wartet `blitz_vorlauf` und schaltet es nach
-  dem Bild wieder aus.
+* Weisses Licht, nur während der Aufnahme eingeschaltet. Ablauf in Abschnitt 1
+  der [README](README.md).
 * Seitlich und diffus anordnen. Licht nahe der Linse spiegelt sich im Glas und
   im Chromring.
+* **Kandidat für externes Licht: LED Ring WCMCU-2812B-12** mit zwölf WS2812B,
+  vorhanden, noch nicht angeschlossen. Er braucht 5 V, GND und eine
+  Datenleitung, passt also an J2 mit IO47, ohne MOSFET. Vor dem Aufbau klären:
+  * Das Datensignal hat 3.3 V und liegt bei 5 V Speisung unter dem Nennwert der
+    WS2812B; allenfalls braucht es einen Pegelwandler.
+  * Voll weiss zieht der Ring gerechnet rund 0.7 A. Helligkeit begrenzen oder
+    die Speisung darauf auslegen.
+  * Rund um die Linse montiert dürfte er sich im Glas spiegeln, seitlich
+    versetzt ist besser.
 * Weissabgleich und Belichtung später fest einstellen, damit alle Bilder gleich
   aussehen.
 

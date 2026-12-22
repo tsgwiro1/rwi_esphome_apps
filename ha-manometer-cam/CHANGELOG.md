@@ -2,6 +2,22 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [0.1.1] - 2026-12-22
+
+### Licht brennt auch im Stream
+
+* **Stream mit Licht:** `on_stream_start` und `on_stream_stop` schalten das
+  Licht onboard ein und aus. Bisher blieb es im Stream dunkel, weil ESPHome
+  `capture_delay` und `on_capture_*` nur bei Einzelbildern anwendet.
+* Das Licht zeigt damit an, ob die Kamera gerade aufnimmt.
+* **Zeitgrenze für den Stream:** Nach `stream_max` (2 min) beendet das Gerät
+  einen Stream selbst. Safari hält ihn sonst offen, wenn die Ansicht in Home
+  Assistant schon geschlossen ist.
+
+Am Board geprüft: Kamera, PSRAM, WLAN sowie das Licht bei Einzelbild, Stream und
+beim Streamstart während eines Einzelbilds. Vor dem Manometer noch nicht
+getestet.
+
 ## [0.1.0] - 2026-12-18
 
 ### Vorbereitung: Kamerabild mit Licht

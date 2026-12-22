@@ -1,17 +1,17 @@
 # ha-manometer-cam - Heizungsmanometer per Kamera ablesen
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.1.1-blue)
 [![ESPHome](https://img.shields.io/badge/ESPHome-Ready-03a9f4?logo=esphome&logoColor=white)](https://esphome.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Eine ESP32 S3 Kamera vor einem fest eingebauten analogen Heizungsmanometer
-(63 mm, 0 bis 4 bar) in einem dunklen Raum. Weisses Licht schaltet nur für die
-Aufnahme ein. Ziel ist der Druck in bar als Sensor in Home Assistant,
+(63 mm, 0 bis 4 bar) in einem dunklen Raum. Weisses Licht brennt nur, während
+die Kamera aufnimmt. Ziel ist der Druck in bar als Sensor in Home Assistant,
 ausgewertet aus der Zeigerstellung direkt auf dem Gerät.
 
-**Stand 0.1.0: Vorbereitung.** Die Firmware liefert ein Kamerabild mit Licht an
-Home Assistant, die Zeigerauswertung fehlt noch. Kompiliert, auf Hardware
-**ungetestet**; das Board ist bestellt.
+**Stand 0.1.1: Vorbereitung.** Kamera, WLAN und Licht laufen auf dem Board, das
+Bild kommt in Home Assistant an. Vor dem Manometer ist die Kamera noch nicht
+getestet, die Zeigerauswertung fehlt.
 
 ---
 
@@ -33,9 +33,13 @@ ersetzt keine Sicherheitseinrichtung der Anlage.
 
 * Ein Bild entsteht nur auf Anforderung, etwa wenn Home Assistant die Kamera
   anzeigt. Leerlaufbilder sind abgeschaltet (`idle_framerate: 0`).
-* Jede Anforderung schaltet das Licht ein, wartet `blitz_vorlauf` (1 s), damit
+* **Einzelbild:** Die Anforderung schaltet das Licht ein, wartet `blitz_vorlauf` (1 s), damit
   Belichtung und Weissabgleich nachziehen, nimmt das Bild auf und schaltet das
   Licht wieder aus (`capture_delay`, `on_capture_start`, `on_capture_end`).
+* **Stream** (Live Ansicht): Das Licht brennt, solange der Stream läuft, bei
+  höchstens einem Bild pro Sekunde. Er endet 5 s nach der letzten Anforderung,
+  spätestens nach `stream_max` (2 min). Für mehr Zeit die Ansicht neu öffnen.
+* Brennt das Licht, nimmt die Kamera auf; sonst ist es aus.
 * Die Zeigerauswertung ist als Konzept beschrieben in
   [docs/auswertung.md](docs/auswertung.md), Entscheidungen und Verworfenes in
   [docs/entscheidungen.md](docs/entscheidungen.md).
@@ -60,7 +64,7 @@ Besonderheiten in [HARDWARE.md](HARDWARE.md).
 | **Kamera VSYNC / HREF / PCLK** | `GPIO6` / `GPIO7` / `GPIO13` | |
 | **Kamera D0 bis D7** | `GPIO11`, `9`, `8`, `10`, `12`, `18`, `17`, `16` | Y2 bis Y9 |
 | Kamera RESET / PWDN | – | RC Glied bzw. fest an GND |
-| **Licht onboard** | `GPIO3` | zwei weisse LEDs über S8050, Strapping Pin, vermutlich zu schwach |
+| **Licht onboard** | `GPIO3` | zwei weisse LEDs über S8050, Strapping Pin, zeigt zugleich eine Aufnahme an |
 | **Status LED** | `GPIO2` | gelbgrün |
 | Reserve externe LED | `GPIO47` | an J2 mit 5 V und GND, noch nicht verwendet |
 
@@ -79,7 +83,12 @@ Dazu die Diagnose Entitäten der Kategorien 2.x bis 6.x aus
 (80 kB gut / 40 kB kritisch). Der Drucksensor folgt mit der Zeigerauswertung.
 
 Zeigt ein Dashboard die Kamera dauernd an, fordert Home Assistant laufend
-Bilder an, und das Licht schaltet jedes Mal.
+Bilder an, und das Licht blitzt oder brennt entsprechend.
+
+**Safari:** Nach dem Schliessen der Live Ansicht hält Safari die Bildverbindung
+offen, und der Stream läuft bis `stream_max` weiter. Danach kann ihn jedes
+Einzelbild erneut wecken, solange der Tab offen ist. Tab neu laden (Cmd + R)
+beendet ihn sofort.
 
 ### Vom Gerät konsumiert
 
@@ -97,7 +106,7 @@ Keine.
 **Reihenfolge:**
 
 1. **Erstflash per USB C.** Danach erscheint das Gerät in Home Assistant und
-   ist per OTA erreichbar.
+   ist per OTA erreichbar. Board vor dem ersten OTA einmal stromlos machen.
 2. **Kamerabild prüfen:** Bild in Home Assistant anfordern, Log auf
    Kamerafehler ansehen (`esphome logs ha-manometer-cam.yaml`).
 3. **Licht beurteilen** und bei Bedarf externe LED an J2.
@@ -107,9 +116,10 @@ Keine.
 
 ## 5. Offene Punkte
 
-* Kamera mit ESPHome auf dem Board in Betrieb nehmen; Bildwinkel und Fokus der
-  mitgelieferten Linse bei 17 cm beurteilen.
-* Licht onboard ausreichend? Sonst externe LED über J2 (IO47, 5 V).
+* Bildwinkel und Fokus der mitgelieferten Linse bei 17 cm beurteilen.
+* Reicht das Licht onboard im Dunkeln für das Manometer, und spiegelt es im
+  Glas? Sonst externes Licht über J2 (IO47, 5 V), Kandidat ist der vorhandene
+  LED Ring WCMCU-2812B-12, siehe [HARDWARE.md](HARDWARE.md) Abschnitt 8.
 * WLAN Empfang am Einbauort prüfen, sonst auf U.FL umlöten.
 * Weissabgleich und Belichtung fest einstellen.
 * Halter für Kamera und Licht konstruieren und drucken.
