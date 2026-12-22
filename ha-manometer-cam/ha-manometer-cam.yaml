@@ -7,7 +7,7 @@
 
 substitutions:
   # Firmware-Version (siehe CHANGELOG.md)
-  fw_version: "0.2.0"
+  fw_version: "0.3.0"
   # Heap-Grenzen der Ampel "4.0 System Gesundheit" für den ESP32; die
   # Vorgabe in common/diagnostics.yaml gilt dem ESP8266. Mit Kamera noch
   # nicht beurteilt.
@@ -22,6 +22,8 @@ substitutions:
   # Startwert für die Helligkeit des LED-Rings in Prozent. Der Strom wächst
   # linear mit, bei 100 % sind es gerechnet rund 0.7 A zusätzlich zum Board.
   ring_helligkeit: "50"
+  # Startwert für den Abstand der Messungen in Minuten
+  mess_abstand: "15"
 
 esphome:
   name: ha-manometer-cam
@@ -128,6 +130,54 @@ esp32_camera:
         value: "false"
     - script.execute: licht_aus
 
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [manometer]
+
+# Druck aus der Zeigerstellung, Verfahren in docs/auswertung.md. Je Messung drei
+# Bilder; sie gehen nicht an Home Assistant.
+manometer:
+  id: ablesung
+  camera_id: kamera
+  update_interval: ${mess_abstand}min
+  # Pixel bei 800x600 und rund 20 cm Abstand: rote Nabe und Abtastring nahe
+  # der Zeigerspitze
+  hub_radius: 20
+  ring_inner: 86
+  ring_outer: 100
+  # Winkel der Hauptstriche, 0 Grad ist oben. Nach jedem Umbau neu messen.
+  calibration:
+    - {angle: -135.25, bar: 0.0}
+    - {angle: -106.2, bar: 0.5}
+    - {angle: -71.1, bar: 1.0}
+    - {angle: -36.0, bar: 1.5}
+    - {angle: -1.6, bar: 2.0}
+    - {angle: 33.0, bar: 2.5}
+    - {angle: 66.5, bar: 3.0}
+    - {angle: 100.75, bar: 3.5}
+    - {angle: 134.75, bar: 4.0}
+  pressure:
+    name: "Druck"
+    icon: "mdi:gauge"
+  angle:
+    name: "1.0 Zeigerwinkel"
+    icon: "mdi:angle-acute"
+  contrast:
+    name: "1.1 Zeigerkontrast"
+    icon: "mdi:contrast-circle"
+  status:
+    name: "1.2 Letzte Ablesung"
+    icon: "mdi:check-circle-outline"
+
+button:
+  - platform: template
+    name: "Jetzt messen"
+    icon: "mdi:camera-iris"
+    on_press:
+      - component.update: ablesung
+
 # Welche Lichtquelle bei einer Aufnahme brennt. Änderungen wirken auch
 # während eines laufenden Streams, so lassen sie sich im Livebild beurteilen.
 switch:
@@ -165,6 +215,19 @@ number:
     restore_value: true
     on_value:
       - script.execute: licht_nachfuehren
+  - platform: template
+    name: "Messabstand"
+    icon: "mdi:timer-outline"
+    entity_category: config
+    unit_of_measurement: "min"
+    min_value: 1
+    max_value: 120
+    step: 1
+    initial_value: ${mess_abstand}
+    optimistic: true
+    restore_value: true
+    on_value:
+      - lambda: id(ablesung).set_interval_minutes(x);
 
 script:
   - id: licht_an

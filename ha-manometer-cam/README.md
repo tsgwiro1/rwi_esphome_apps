@@ -1,6 +1,6 @@
 # ha-manometer-cam - Heizungsmanometer per Kamera ablesen
 
-![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
 [![ESPHome](https://img.shields.io/badge/ESPHome-Ready-03a9f4?logo=esphome&logoColor=white)](https://esphome.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -9,9 +9,9 @@ Eine ESP32 S3 Kamera vor einem fest eingebauten analogen Heizungsmanometer
 die Kamera aufnimmt. Ziel ist der Druck in bar als Sensor in Home Assistant,
 ausgewertet aus der Zeigerstellung direkt auf dem Gerät.
 
-**Stand 0.2.0: Vorbereitung.** Mit dem LED Ring sind Zeiger, Zahlen und
-Skalenstriche im dunklen Raum lesbar, das Bild kommt in Home Assistant an. Die
-Zeigerauswertung fehlt noch.
+**Stand 0.3.0: Der Druck kommt als Sensor in Home Assistant an.** Drei Messungen
+am Manometer ergaben denselben Wert. Kamera und Licht stehen noch ohne festen
+Halter, und der Vergleich mit einer Ablesung von Hand steht aus.
 
 ---
 
@@ -44,8 +44,14 @@ ersetzt keine Sicherheitseinrichtung der Anlage.
 * Brennt das Licht, nimmt die Kamera auf; sonst ist es aus. Als Licht dienen der
   LED Ring, die LEDs onboard oder beide, wählbar in Home Assistant. Vorgabe ist
   der Ring allein mit 50 %.
-* Die Zeigerauswertung ist als Konzept beschrieben in
-  [docs/auswertung.md](docs/auswertung.md), Entscheidungen und Verworfenes in
+* **Messung:** Alle 15 min (einstellbar), erstmals 1 min nach dem Start, nimmt
+  die Kamera drei Bilder auf. Die Komponente `manometer` sucht darin den Zeiger
+  und meldet den mittleren Druck. Diese Bilder gehen nicht an Home Assistant.
+* **Ungültige Ablesung:** Sind weniger als zwei der drei Bilder lesbar, bleibt
+  der letzte Druck stehen. Nach drei solchen Messungen in Folge wird er
+  «unbekannt». Der Grund steht in «1.2 Letzte Ablesung».
+* Verfahren und Kalibrierung in [docs/auswertung.md](docs/auswertung.md),
+  Entscheidungen und Verworfenes in
   [docs/entscheidungen.md](docs/entscheidungen.md).
 
 Das Bild in `images/` zeigt ein baugleiches Manometer, nicht die Installation.
@@ -80,6 +86,12 @@ Besonderheiten in [HARDWARE.md](HARDWARE.md).
 
 | Entität | Typ | Bedeutung |
 | :--- | :--- | :--- |
+| **Druck** | `sensor` | bar, zwei Stellen, `device_class: pressure` |
+| **Jetzt messen** | `button` | löst sofort eine Messung aus |
+| **Messabstand** | `number` | 1 bis 120 min, Vorgabe 15 min, neustartfest |
+| **1.0 Zeigerwinkel** | `sensor` | Grad, 0 ist oben |
+| **1.1 Zeigerkontrast** | `sensor` | Abstand des Zeigers zur zweitdunkelsten Stelle, unter 10 % ungültig |
+| **1.2 Letzte Ablesung** | `text_sensor` | `OK` oder der Grund für eine ungültige Ablesung |
 | **Manometer** | `camera` | Bild mit Licht, 800 x 600, nur auf Anforderung |
 | **Licht Ring** | `switch` | LED Ring bei der Aufnahme verwenden, neustartfest |
 | **Licht onboard** | `switch` | LEDs onboard bei der Aufnahme verwenden, neustartfest |
@@ -90,7 +102,7 @@ Livebild beurteilen.
 
 Dazu die Diagnose Entitäten der Kategorien 2.x bis 6.x aus
 `common/diagnostics.yaml`, mit den ESP32 Werten für die Heap Grenzen
-(80 kB gut / 40 kB kritisch). Der Drucksensor folgt mit der Zeigerauswertung.
+(80 kB gut / 40 kB kritisch).
 
 Zeigt ein Dashboard die Kamera dauernd an, fordert Home Assistant laufend
 Bilder an, und das Licht blitzt oder brennt entsprechend.
@@ -113,6 +125,9 @@ Keine.
 `wifi_ssid` / `wifi_password`. Das Diagnose Paket benötigt zusätzlich
 `mac_bssid_ug`, `mac_bssid_eg` und `mac_bssid_dg`.
 
+**Komponente:** Der Ordner `components/manometer` gehört neben die Geräte YAML
+in das ESPHome Verzeichnis, also nach `components/manometer`.
+
 **Reihenfolge:**
 
 1. **Erstflash per USB C.** Danach erscheint das Gerät in Home Assistant und
@@ -121,7 +136,8 @@ Keine.
    Kamerafehler ansehen (`esphome logs ha-manometer-cam.yaml`).
 3. **LED Ring anschliessen** ([HARDWARE.md](HARDWARE.md) Abschnitt 8) und
    im Livebild ausrichten, sodass er sich nicht im Zifferblatt spiegelt.
-4. **Halter** bauen und Testbilder der Installation sammeln.
+4. **Markierzeiger** am Manometer auf 3 bar stellen, sonst stört sein Schatten.
+5. **Halter** bauen, danach die Kalibrierung prüfen.
 
 ---
 
@@ -130,7 +146,6 @@ Keine.
 * WLAN Empfang am Einbauort prüfen, sonst auf U.FL umlöten.
 * Weissabgleich und Belichtung fest einstellen.
 * Halter für Kamera und Licht konstruieren und drucken.
-* Zeigerauswertung als External Component auf das Gerät bringen, Ausgabe als
-  Drucksensor in bar. Am Mac ist sie entwickelt und geprüft, siehe
-  [docs/auswertung.md](docs/auswertung.md).
+* Druck mit einer Ablesung von Hand vergleichen und einige Tage beobachten.
+* Bilder bei anderen Drücken sammeln und die Kalibrierung damit prüfen.
 * Heap Grenzen der Diagnose mit laufender Kamera beurteilen.

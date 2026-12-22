@@ -28,10 +28,11 @@ README.md                 Überblick, Pinout, HA Entitäten, Inbetriebnahme, off
 CHANGELOG.md              Versionen
 HARDWARE.md               Board, LEDs, Antenne, Kamera, Optik, Beleuchtung
 ha-manometer-cam.yaml     Geräte YAML, Kopie von ~/esphome/ha-manometer-cam.yaml
+components/manometer/     ESPHome Komponente, Kopie von ~/esphome/components/manometer
 docs/auswertung.md        Zeigerauswertung: Verfahren, Kalibrierung, Ergebnisse
 docs/entscheidungen.md    Entscheidungslog und Verworfenes
 images/                   Beispielbild eines baugleichen Manometers (nicht die Installation), ohne EXIF
-tools/                    Auswertung am Mac (zeiger.py) und Prüfung dazu (pruefen.py)
+tools/                    Auswertung am Mac (zeiger.py) und Prüfungen (pruefen.py, vergleich.py)
 testbilder/               Bilder der Installation, gitignoriert
 vendor/                   Herstellerunterlagen, gitignoriert (ohne Lizenz, nur lokal)
 ```
@@ -39,4 +40,4 @@ vendor/                   Herstellerunterlagen, gitignoriert (ohne Lizenz, nur l
 ## Nächste Schritte
 
 1. Halter drucken (Kamera und LED starr zueinander, ca. 17 cm Abstand zum Manometer), Testbilder sammeln.
-2. Zeigerauswertung aus `tools/zeiger.py` als ESPHome External Component umsetzen (siehe `docs/auswertung.md`).
+2. Druck mit Ablesungen von Hand vergleichen, auch bei anderem Druck (siehe `docs/auswertung.md`).

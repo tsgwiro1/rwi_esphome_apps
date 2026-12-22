@@ -2,6 +2,22 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [0.3.0] - 2026-12-22
+
+### Zeigerauswertung auf dem Gerät
+
+* **Druck in bar** als Sensor, abgelesen aus der Zeigerstellung. Die neue
+  Komponente `manometer` nimmt je Messung drei Bilder auf und meldet den
+  mittleren Wert.
+* **Messabstand** von 1 bis 120 min einstellbar, Vorgabe 15 min. Der Knopf
+  «Jetzt messen» löst sofort eine Messung aus.
+* **Diagnose:** Zeigerwinkel, Zeigerkontrast und Ergebnis der letzten Ablesung.
+  Unsichere Bilder werden verworfen; nach drei ungültigen Messungen in Folge
+  ist der Druck «unbekannt».
+
+Am Manometer getestet: drei Messungen mit demselben Wert, einzelne Bilder
+weichen höchstens 0.003 bar voneinander ab.
+
 ## [0.2.0] - 2026-12-22
 
 ### LED Ring als Beleuchtung

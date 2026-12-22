@@ -1,7 +1,6 @@
 # Zeigerauswertung auf dem ESP32 S3
 
-Status: **am Mac entwickelt und geprüft, auf dem Gerät noch nicht umgesetzt.**
-Skripte: `tools/zeiger.py` (Auswertung) und `tools/pruefen.py` (Prüfung).
+Status: **läuft auf dem Gerät (V0.3.0).** Der Vergleich mit einer Ablesung von Hand steht noch aus.
 
 ## Das Manometer
 
@@ -36,6 +35,7 @@ Ab 0.5 bar rund 69° je bar, darunter gestaucht. Eine gleichmässige Skala von 2
 ## Ergebnisse
 
 - **Echte Bilder** (seitliches Licht, Markierzeiger auf 3 bar): 1.145 bis 1.147 bar bei 30, 50, 75 und 100 % Ringlicht. Eine Ablesung von Hand zum Vergleich fehlt noch.
+- **Auf dem Gerät:** sechs Bilder aus zwei Messungen, 1.152 bis 1.155 bar. Je Bild 460 ms zum Dekodieren und 80 ms zum Auswerten; so lange steht die übrige Firmware.
 - **Unbrauchbare Bilder** (ohne Licht, Licht onboard, Diffusor, anderes Motiv): alle verworfen.
 - **Andere Drücke**, mit künstlich versetztem Zeiger von 0 bis 4 bar in Schritten von 0.1: mittlerer Fehler 0.002 bar, grösster 0.03 bar nahe beim Markierzeiger. Verschobene, 5 % grössere oder kleinere und dunklere Bilder ändern daran wenig. Bei starker Unschärfe werden Bilder ab rund 2.6 bar teilweise verworfen. Das prüft die Erkennung, **nicht** die Kalibrierung.
 
@@ -45,14 +45,22 @@ Seitliches Licht wirft vom roten Markierzeiger einen grauen Schatten, der nahe d
 
 ## Umsetzung in ESPHome
 
-ESPHome hat keine eingebaute Zeigerauswertung. Plan:
+Komponente `components/manometer`:
 
-- **External Component** in C++, die sich als `camera::CameraListener` an der `esp32_camera` anmeldet und in `on_camera_image()` jedes Bild bekommt.
-- Der Listener bekommt **JPEG**, auch bei `pixel_format: RGB565`: ESPHome wandelt vorher um, sobald `jpeg_quality` nicht 0 ist. Rohdaten gäbe es nur mit `jpeg_quality: 0`, dann kann Home Assistant das Bild aber nicht mehr anzeigen. Die Komponente dekodiert das JPEG also selbst; die Bibliothek esp32-camera bringt dafür Funktionen mit (`fmt2rgb888`, `jpg2rgb565`). Gelesen in der Quelle von ESPHome 2026.12.1, nicht ausprobiert.
-- Mit der Option `window` lässt sich das Bild auf den Bereich des Manometers zuschneiden.
-- Ausgabe als `sensor` (bar) plus Diagnosesensoren (Winkel, Kontrast) mit Kapitelnummer 1.x.
-- Konfiguration in YAML: Radien, Kalibrierpunkte, Messintervall. Die Mitte sucht das Gerät selbst.
-- C++ und `tools/zeiger.py` müssen für dieselben Bilder denselben Wert liefern.
+- `zeiger.cpp`: die Auswertung, ohne Abhängigkeit von ESPHome
+- `manometer.cpp`: Messablauf, Dekodieren und Sensoren
+
+Die Kamera liefert **JPEG**. Die Komponente dekodiert es mit `fmt2rgb888` aus der Bibliothek esp32-camera in den PSRAM (1.4 MB bei 800x600, einmal geholt und behalten). Sie fordert ihre Bilder als `WEB_REQUESTER` an, diese gibt die API nicht an Home Assistant weiter. Radien, Kalibrierpunkte und Messabstand stehen in der Geräte YAML.
+
+## Prüfen am Mac
+
+| Skript | Zweck |
+|---|---|
+| `tools/zeiger.py` | liest den Druck aus Bildern ab |
+| `tools/pruefen.py` | prüft andere Drücke mit künstlich versetztem Zeiger |
+| `tools/vergleich.py` | baut `zeiger.cpp` am Mac und vergleicht es mit `zeiger.py` |
+
+Beide Fassungen müssen für dieselben Bilder denselben Wert liefern. Stand 22.12.2026: 122 Bilder, davon 88 lesbar, keine Abweichung, grösster Unterschied 0.0002 bar.
 
 ## Alternativen (falls ESPHome zu umständlich wird)
 
