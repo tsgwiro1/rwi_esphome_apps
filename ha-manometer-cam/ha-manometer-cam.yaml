@@ -2,12 +2,11 @@
 # Hardware: NullLab ESP32S3 CAM (ESP32-S3R8, 8 MB Flash, 8 MB Octal-PSRAM)
 # mit OV3660. Pinbelegung aus github.com/nulllaborg/esp32s3-cam, Schaltplan V1.0.
 #
-# Stand: Kamerabild mit Licht in Home Assistant. Die Zeigerauswertung fehlt
-# noch.
+# Stand: fest montiert, meldet den Druck aus der Zeigerstellung.
 
 substitutions:
   # Firmware-Version (siehe CHANGELOG.md)
-  fw_version: "0.3.0"
+  fw_version: "0.3.1"
   # Heap-Grenzen der Ampel "4.0 System Gesundheit" für den ESP32; die
   # Vorgabe in common/diagnostics.yaml gilt dem ESP8266. Mit Kamera noch
   # nicht beurteilt.
@@ -149,15 +148,15 @@ manometer:
   ring_outer: 100
   # Winkel der Hauptstriche, 0 Grad ist oben. Nach jedem Umbau neu messen.
   calibration:
-    - {angle: -135.25, bar: 0.0}
-    - {angle: -106.2, bar: 0.5}
-    - {angle: -71.1, bar: 1.0}
-    - {angle: -36.0, bar: 1.5}
-    - {angle: -1.6, bar: 2.0}
-    - {angle: 33.0, bar: 2.5}
-    - {angle: 66.5, bar: 3.0}
-    - {angle: 100.75, bar: 3.5}
-    - {angle: 134.75, bar: 4.0}
+    - {angle: -138.2, bar: 0.0}
+    - {angle: -108.4, bar: 0.5}
+    - {angle: -72.5, bar: 1.0}
+    - {angle: -37.2, bar: 1.5}
+    - {angle: -2.4, bar: 2.0}
+    - {angle: 31.2, bar: 2.5}
+    - {angle: 64.2, bar: 3.0}
+    - {angle: 97.1, bar: 3.5}
+    - {angle: 130.4, bar: 4.0}
   pressure:
     name: "Druck"
     icon: "mdi:gauge"

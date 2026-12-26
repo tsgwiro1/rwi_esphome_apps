@@ -1,6 +1,6 @@
 # ha-manometer-cam - Heizungsmanometer per Kamera ablesen
 
-![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Version](https://img.shields.io/badge/version-0.3.1-blue)
 [![ESPHome](https://img.shields.io/badge/ESPHome-Ready-03a9f4?logo=esphome&logoColor=white)](https://esphome.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -9,9 +9,9 @@ Eine ESP32 S3 Kamera vor einem fest eingebauten analogen Heizungsmanometer
 die Kamera aufnimmt. Ziel ist der Druck in bar als Sensor in Home Assistant,
 ausgewertet aus der Zeigerstellung direkt auf dem Gerät.
 
-**Stand 0.3.0: Der Druck kommt als Sensor in Home Assistant an.** Der
-Wert stimmt mit der Ablesung von Hand überein (1.15 bar). Kamera und Licht
-stehen noch ohne festen Halter.
+**Stand 0.3.1: Kamera und Licht sind fest montiert, der Druck kommt als Sensor
+in Home Assistant an.** Von Hand abgelesen sind es 1.15 bis 1.16 bar, die
+Kamera meldet 1.14 bar.
 
 ---
 
@@ -137,16 +137,15 @@ in das ESPHome Verzeichnis, also nach `components/manometer`.
 3. **LED Ring anschliessen** ([HARDWARE.md](HARDWARE.md) Abschnitt 8) und
    im Livebild ausrichten, sodass er sich nicht im Zifferblatt spiegelt.
 4. **Markierzeiger** am Manometer auf 3 bar stellen, sonst stört sein Schatten.
-5. **Halter** bauen, danach die Kalibrierung prüfen.
+5. **Kamera und Ring fest montieren**, danach die Winkel der Skalenstriche neu
+   messen ([docs/auswertung.md](docs/auswertung.md)).
 
 ---
 
 ## 5. Offene Punkte
 
-* WLAN Empfang am Einbauort prüfen, sonst auf U.FL umlöten.
 * Weissabgleich und Belichtung fest einstellen.
-* Halter für Kamera und Licht konstruieren und drucken.
 * Druck einige Tage beobachten.
-* Bei anderen Drücken mit der Ablesung von Hand vergleichen, bisher nur bei
+* Bei anderen Drücken mit der Ablesung von Hand vergleichen, bisher nur um
   1.15 bar geprüft.
 * Heap Grenzen der Diagnose mit laufender Kamera beurteilen.

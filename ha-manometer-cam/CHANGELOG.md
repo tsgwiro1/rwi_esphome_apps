@@ -2,6 +2,17 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [0.3.1] - 2026-12-26
+
+### Kalibrierung für die feste Montage
+
+* **Winkel der Skalenstriche neu gemessen.** Kamera und LED Ring sind fest
+  montiert, die Skala steht im Bild 1 bis 4° weiter links als zuvor. Mit den
+  alten Winkeln lag der Druck bei 1.1 bar um 0.02 bar zu tief, bei 4 bar wären
+  es gerechnet 0.06 bar.
+
+Am Gerät geprüft: erste Messung nach dem Update 1.14 bar, wie am Mac gerechnet.
+
 ## [0.3.0] - 2026-12-22
 
 ### Zeigerauswertung auf dem Gerät

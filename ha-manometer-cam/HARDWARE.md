@@ -87,7 +87,7 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
 * Linse eingeklebt und ab Werk auf grössere Distanz fokussiert: auf Tischdistanz
   scharf, bei 20 cm leicht unscharf. Mit dem LED Ring sind Zahlen und
   Skalenstriche trotzdem lesbar, nachstellen ist nicht nötig
-* Bei 20 cm Abstand und 800 x 600 misst das Manometer rund 290 px im
+* In der festen Montage misst das Manometer bei 800 x 600 rund 315 px im
   Durchmesser. Der schwarze Zeiger ist trotz Unschärfe klar erkennbar.
 
 ### Falls nötig: OV3660 Modul mit M12 Linse
@@ -130,5 +130,6 @@ Chipantenne. Erst umlöten, wenn der Empfang am Einbauort nicht reicht.
 
 ## 9. Halter
 
-Offen: Kamera und Licht starr zueinander, rund 17 cm vor dem Manometer. Vor dem
-Manometer sind rund 40 cm Platz.
+Kamera und LED Ring sind seit dem 26.12.2026 fest montiert, der Ring seitlich.
+Im Zifferblatt ist keine störende Spiegelung zu sehen. WLAN am Einbauort mit
+der Chipantenne rund −62 dBm, die Antenne bleibt also, wie sie ist.

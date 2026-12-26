@@ -39,5 +39,4 @@ vendor/                   Herstellerunterlagen, gitignoriert (ohne Lizenz, nur l
 
 ## Nächste Schritte
 
-1. Halter drucken (Kamera und LED starr zueinander, ca. 17 cm Abstand zum Manometer), Testbilder sammeln.
-2. Bei anderem Druck mit der Ablesung von Hand vergleichen, bei 1.15 bar stimmt sie (siehe `docs/auswertung.md`).
+1. Bei anderem Druck mit der Ablesung von Hand vergleichen, um 1.15 bar stimmt sie (siehe `docs/auswertung.md`).

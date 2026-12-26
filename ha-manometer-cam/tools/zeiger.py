@@ -18,9 +18,9 @@ RING_AUSSEN = 100
 SCHRITT = 0.5             # Winkelschritt in Grad
 WINKEL_MAX = 145          # 0 Grad ist oben, im Uhrzeigersinn positiv
 
-# Kalibrierung: Winkel der Hauptstriche, gemessen am 22.12.2026
-SKALA = [(-135.25, 0.0), (-106.2, 0.5), (-71.1, 1.0), (-36.0, 1.5), (-1.6, 2.0),
-         (33.0, 2.5), (66.5, 3.0), (100.75, 3.5), (134.75, 4.0)]
+# Kalibrierung: Winkel der Hauptstriche, gemessen am 26.12.2026
+SKALA = [(-138.2, 0.0), (-108.4, 0.5), (-72.5, 1.0), (-37.2, 1.5), (-2.4, 2.0),
+         (31.2, 2.5), (64.2, 3.0), (97.1, 3.5), (130.4, 4.0)]
 
 # Plausibilität
 BLATT_MIN = 60            # Helligkeit des Zifferblatts, 0 bis 255
