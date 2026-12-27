@@ -528,9 +528,6 @@ Was bleibt:
   eigenen Zustand.** Das schiebt den bereits gemittelten Wert erneut in die
   eigene Filterkette und verfälscht das gleitende Mittel. Die Zeile hat keinen
   erkennbaren Zweck.
-* **`get_component_state()` im `on_boot` ist wirkungslos.** Der Aufruf sieht aus
-  wie ein Anstossen des Speicherfühlers, ist aber ein reiner Getter, dessen
-  Rückgabewert verworfen wird.
 * **«Output Power» hat keine `state_class`.** Home Assistant führt darüber keine
   Langzeitstatistik: der Verlauf ist nur in der Kurzzeit-Historie sichtbar und
   nach Ablauf der `recorder`-Aufbewahrung weg. `measurement` wäre nachzutragen -
